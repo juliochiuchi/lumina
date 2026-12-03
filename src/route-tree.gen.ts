@@ -16,6 +16,7 @@ import { Route as AppSectorsRouteImport } from './pages/_app/sectors'
 import { Route as AppReceiptsRouteImport } from './pages/_app/receipts'
 import { Route as AppOpening_contributionsRouteImport } from './pages/_app/opening_contributions'
 import { Route as AppContributorsRouteImport } from './pages/_app/contributors'
+import { Route as AppCategoriesRouteImport } from './pages/_app/categories'
 import { Route as AppCash_flowRouteImport } from './pages/_app/cash_flow'
 import { Route as AppAnnual_presentationRouteImport } from './pages/_app/annual_presentation'
 import { Route as AppAccountabilityRouteImport } from './pages/_app/accountability'
@@ -55,6 +56,11 @@ const AppContributorsRoute = AppContributorsRouteImport.update({
   path: '/contributors',
   getParentRoute: () => AppLayoutRoute,
 } as any)
+const AppCategoriesRoute = AppCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AppLayoutRoute,
+} as any)
 const AppCash_flowRoute = AppCash_flowRouteImport.update({
   id: '/cash_flow',
   path: '/cash_flow',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/accountability': typeof AppAccountabilityRoute
   '/annual_presentation': typeof AppAnnual_presentationRoute
   '/cash_flow': typeof AppCash_flowRoute
+  '/categories': typeof AppCategoriesRoute
   '/contributors': typeof AppContributorsRoute
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/accountability': typeof AppAccountabilityRoute
   '/annual_presentation': typeof AppAnnual_presentationRoute
   '/cash_flow': typeof AppCash_flowRoute
+  '/categories': typeof AppCategoriesRoute
   '/contributors': typeof AppContributorsRoute
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/_app/accountability': typeof AppAccountabilityRoute
   '/_app/annual_presentation': typeof AppAnnual_presentationRoute
   '/_app/cash_flow': typeof AppCash_flowRoute
+  '/_app/categories': typeof AppCategoriesRoute
   '/_app/contributors': typeof AppContributorsRoute
   '/_app/opening_contributions': typeof AppOpening_contributionsRoute
   '/_app/receipts': typeof AppReceiptsRoute
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/accountability'
     | '/annual_presentation'
     | '/cash_flow'
+    | '/categories'
     | '/contributors'
     | '/opening_contributions'
     | '/receipts'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/accountability'
     | '/annual_presentation'
     | '/cash_flow'
+    | '/categories'
     | '/contributors'
     | '/opening_contributions'
     | '/receipts'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/_app/accountability'
     | '/_app/annual_presentation'
     | '/_app/cash_flow'
+    | '/_app/categories'
     | '/_app/contributors'
     | '/_app/opening_contributions'
     | '/_app/receipts'
@@ -207,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppContributorsRouteImport
       parentRoute: typeof AppLayoutRoute
     }
+    '/_app/categories': {
+      id: '/_app/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof AppCategoriesRouteImport
+      parentRoute: typeof AppLayoutRoute
+    }
     '/_app/cash_flow': {
       id: '/_app/cash_flow'
       path: '/cash_flow'
@@ -242,6 +261,7 @@ interface AppLayoutRouteChildren {
   AppAccountabilityRoute: typeof AppAccountabilityRoute
   AppAnnual_presentationRoute: typeof AppAnnual_presentationRoute
   AppCash_flowRoute: typeof AppCash_flowRoute
+  AppCategoriesRoute: typeof AppCategoriesRoute
   AppContributorsRoute: typeof AppContributorsRoute
   AppOpening_contributionsRoute: typeof AppOpening_contributionsRoute
   AppReceiptsRoute: typeof AppReceiptsRoute
@@ -254,6 +274,7 @@ const AppLayoutRouteChildren: AppLayoutRouteChildren = {
   AppAccountabilityRoute: AppAccountabilityRoute,
   AppAnnual_presentationRoute: AppAnnual_presentationRoute,
   AppCash_flowRoute: AppCash_flowRoute,
+  AppCategoriesRoute: AppCategoriesRoute,
   AppContributorsRoute: AppContributorsRoute,
   AppOpening_contributionsRoute: AppOpening_contributionsRoute,
   AppReceiptsRoute: AppReceiptsRoute,

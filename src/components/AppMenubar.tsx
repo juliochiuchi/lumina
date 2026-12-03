@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   SlidersHorizontal,
+  Tags,
   User,
   Users,
   Wallet,
@@ -128,6 +129,12 @@ export function AppMenubar() {
                   <Link to="/sectors" className="flex items-center gap-2">
                     <Building2 className="h-4 w-4" />
                     Setores
+                  </Link>
+                </MenubarItem>
+                <MenubarItem asChild>
+                  <Link to="/categories" className="flex items-center gap-2">
+                    <Tags className="h-4 w-4" />
+                    Categorias
                   </Link>
                 </MenubarItem>
                 <MenubarSeparator />

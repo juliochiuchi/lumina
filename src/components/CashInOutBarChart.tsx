@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '@/components/ui/chart'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import { type CashFlowWithMovements } from '@/services/cashFlowService'
+import { SectorMovementsModal } from '@/components/SectorMovementsModal'
 
 interface CashInOutBarChartProps {
   data: CashFlowWithMovements[]
@@ -15,6 +16,8 @@ const MONTHS_ORDER = [
 ]
 
 export function CashInOutBarChart({ data, year }: CashInOutBarChartProps) {
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null)
+
   const chartData = useMemo(() => {
     return MONTHS_ORDER.map(month => {
       const monthFlows = data.filter(d => d.regard_month === month)
@@ -43,6 +46,17 @@ export function CashInOutBarChart({ data, year }: CashInOutBarChartProps) {
     })
   }, [data])
 
+  const monthFlows = useMemo(
+    () => (selectedMonth ? data.filter(d => d.regard_month === selectedMonth) : []),
+    [data, selectedMonth],
+  )
+
+  const handleBarClick = (index: number) => {
+    const entry = chartData[index]
+    if (!entry) return
+    setSelectedMonth(entry.fullMonth)
+  }
+
   const formatCurrency = (value: number, showDecimals: boolean = false) => {
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
@@ -56,7 +70,7 @@ export function CashInOutBarChart({ data, year }: CashInOutBarChartProps) {
     <Card className="w-full border-border bg-card">
       <CardHeader>
         <CardTitle className="text-white text-xl font-bold">Entradas x Saídas</CardTitle>
-        <CardDescription>Acompanhamento de entradas e saídas no ano de {year}</CardDescription>
+        <CardDescription>Acompanhamento de entradas e saídas no ano de {year}. Clique em um mês para ver o detalhamento por setor.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
@@ -123,16 +137,28 @@ export function CashInOutBarChart({ data, year }: CashInOutBarChartProps) {
               fill="var(--color-inflows)"
               radius={[4, 4, 0, 0]}
               maxBarSize={50}
+              className="cursor-pointer"
+              onClick={(_data, index) => handleBarClick(index)}
             />
             <Bar
               dataKey="outflows"
               fill="var(--color-outflows)"
               radius={[4, 4, 0, 0]}
               maxBarSize={50}
+              className="cursor-pointer"
+              onClick={(_data, index) => handleBarClick(index)}
             />
           </BarChart>
         </ChartContainer>
       </CardContent>
+
+      <SectorMovementsModal
+        isOpen={selectedMonth !== null}
+        onClose={() => setSelectedMonth(null)}
+        month={selectedMonth ?? ''}
+        year={year}
+        flows={monthFlows}
+      />
     </Card>
   )
 }
