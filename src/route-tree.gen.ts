@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './pages/__root'
 import { Route as AuthLayoutRouteImport } from './pages/_auth/layout'
 import { Route as AppLayoutRouteImport } from './pages/_app/layout'
 import { Route as AppIndexRouteImport } from './pages/_app/index'
+import { Route as AppUsersRouteImport } from './pages/_app/users'
 import { Route as AppSectorsRouteImport } from './pages/_app/sectors'
 import { Route as AppReceiptsRouteImport } from './pages/_app/receipts'
 import { Route as AppOpening_contributionsRouteImport } from './pages/_app/opening_contributions'
@@ -33,6 +34,11 @@ const AppLayoutRoute = AppLayoutRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppLayoutRoute,
+} as any)
+const AppUsersRoute = AppUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AppLayoutRoute,
 } as any)
 const AppSectorsRoute = AppSectorsRouteImport.update({
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
   '/sectors': typeof AppSectorsRoute
+  '/users': typeof AppUsersRoute
   '/': typeof AppIndexRoute
   '/contributions/$openingContributionId': typeof AppContributionsOpeningContributionIdRoute
 }
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
   '/sectors': typeof AppSectorsRoute
+  '/users': typeof AppUsersRoute
   '/': typeof AppIndexRoute
   '/contributions/$openingContributionId': typeof AppContributionsOpeningContributionIdRoute
 }
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/_app/opening_contributions': typeof AppOpening_contributionsRoute
   '/_app/receipts': typeof AppReceiptsRoute
   '/_app/sectors': typeof AppSectorsRoute
+  '/_app/users': typeof AppUsersRoute
   '/_app/': typeof AppIndexRoute
   '/_app/contributions/$openingContributionId': typeof AppContributionsOpeningContributionIdRoute
 }
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/opening_contributions'
     | '/receipts'
     | '/sectors'
+    | '/users'
     | '/'
     | '/contributions/$openingContributionId'
   fileRoutesByTo: FileRoutesByTo
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/opening_contributions'
     | '/receipts'
     | '/sectors'
+    | '/users'
     | '/'
     | '/contributions/$openingContributionId'
   id:
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/_app/opening_contributions'
     | '/_app/receipts'
     | '/_app/sectors'
+    | '/_app/users'
     | '/_app/'
     | '/_app/contributions/$openingContributionId'
   fileRoutesById: FileRoutesById
@@ -189,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppLayoutRoute
+    }
+    '/_app/users': {
+      id: '/_app/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppLayoutRoute
     }
     '/_app/sectors': {
@@ -266,6 +285,7 @@ interface AppLayoutRouteChildren {
   AppOpening_contributionsRoute: typeof AppOpening_contributionsRoute
   AppReceiptsRoute: typeof AppReceiptsRoute
   AppSectorsRoute: typeof AppSectorsRoute
+  AppUsersRoute: typeof AppUsersRoute
   AppIndexRoute: typeof AppIndexRoute
   AppContributionsOpeningContributionIdRoute: typeof AppContributionsOpeningContributionIdRoute
 }
@@ -279,6 +299,7 @@ const AppLayoutRouteChildren: AppLayoutRouteChildren = {
   AppOpening_contributionsRoute: AppOpening_contributionsRoute,
   AppReceiptsRoute: AppReceiptsRoute,
   AppSectorsRoute: AppSectorsRoute,
+  AppUsersRoute: AppUsersRoute,
   AppIndexRoute: AppIndexRoute,
   AppContributionsOpeningContributionIdRoute:
     AppContributionsOpeningContributionIdRoute,

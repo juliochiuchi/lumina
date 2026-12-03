@@ -1,4 +1,5 @@
 import { supabase } from "@/utils/supabase"
+import { logService } from "@/services/logService"
 
 export type Sector = {
   id: string
@@ -24,6 +25,12 @@ export const sectorsService = {
       throw error
     }
 
+    void logService.record({
+      action: "view",
+      entity: "sector",
+      description: "Consultou os setores",
+    })
+
     return (data ?? []) as Sector[]
   },
 
@@ -37,6 +44,13 @@ export const sectorsService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: "create",
+      entity: "sector",
+      entityId: data.id,
+      description: `Cadastrou o setor "${data.name}"`,
+    })
 
     return data as Sector
   },
@@ -53,6 +67,13 @@ export const sectorsService = {
       throw error
     }
 
+    void logService.record({
+      action: "update",
+      entity: "sector",
+      entityId: data.id,
+      description: `Editou o setor "${data.name}"`,
+    })
+
     return data as Sector
   },
 
@@ -65,5 +86,12 @@ export const sectorsService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: "delete",
+      entity: "sector",
+      entityId: id,
+      description: "Removeu um setor",
+    })
   },
 }

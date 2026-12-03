@@ -1,5 +1,6 @@
 import { supabase } from "@/utils/supabase"
 import { sanitizeCpf } from "@/lib/cpf"
+import { logService } from "@/services/logService"
 
 export type Member = {
   id: string
@@ -28,6 +29,12 @@ export const membersService = {
       throw error
     }
 
+    void logService.record({
+      action: "view",
+      entity: "member",
+      description: "Consultou os contribuintes",
+    })
+
     return (data ?? []) as Member[]
   },
 
@@ -41,6 +48,13 @@ export const membersService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: "create",
+      entity: "member",
+      entityId: data.id,
+      description: `Cadastrou o contribuinte "${data.name}"`,
+    })
 
     return data as Member
   },
@@ -57,6 +71,13 @@ export const membersService = {
       throw error
     }
 
+    void logService.record({
+      action: "update",
+      entity: "member",
+      entityId: data.id,
+      description: `Editou o contribuinte "${data.name}"`,
+    })
+
     return data as Member
   },
 
@@ -69,5 +90,12 @@ export const membersService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: "delete",
+      entity: "member",
+      entityId: id,
+      description: "Removeu um contribuinte",
+    })
   },
 }

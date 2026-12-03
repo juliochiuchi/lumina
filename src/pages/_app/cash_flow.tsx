@@ -12,6 +12,7 @@ import { inflowsService, type Inflow } from '@/services/inflowsService'
 import { outflowsService, type Outflow } from '@/services/outflowsService'
 import { sectorsService, type Sector } from '@/services/sectorsService'
 import { notificationService } from '@/services/notificationService'
+import { logService } from '@/services/logService'
 
 // Componentes extraídos
 import { CashFlowSection } from '@/components/CashFlowSection'
@@ -764,6 +765,13 @@ function CashFlow() {
     // Salvar arquivo
     const fileName = `fluxo-caixa-${nameMonthExport.toLowerCase()}.xlsx`
     XLSX.writeFile(wb, fileName)
+
+    void logService.record({
+      action: 'export',
+      entity: 'cash_flow',
+      description: `Exportou o fluxo de caixa em Excel (${fileName})`,
+      metadata: { fileName },
+    })
   }
 
   // Função para exportar para DOCX
@@ -1306,7 +1314,15 @@ function CashFlow() {
 
     // Gerar e baixar o arquivo
     const blob = await Packer.toBlob(doc)
-    saveAs(blob, `PRESTAÇÃO DE CONTAS MÊS DE ${nameMonthExport.toUpperCase()} DE ${anoAtual}.docx`)
+    const docxFileName = `PRESTAÇÃO DE CONTAS MÊS DE ${nameMonthExport.toUpperCase()} DE ${anoAtual}.docx`
+    saveAs(blob, docxFileName)
+
+    void logService.record({
+      action: 'export',
+      entity: 'cash_flow',
+      description: `Exportou a prestação de contas em DOCX (${docxFileName})`,
+      metadata: { fileName: docxFileName },
+    })
   }
 
   return (

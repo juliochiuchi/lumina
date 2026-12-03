@@ -1,4 +1,5 @@
 import { supabase } from '@/utils/supabase'
+import { logService } from '@/services/logService'
 
 export type Category = {
   id: string
@@ -25,6 +26,12 @@ export const categoriesService = {
       throw error
     }
 
+    void logService.record({
+      action: 'view',
+      entity: 'category',
+      description: 'Consultou as categorias',
+    })
+
     return data as Category[]
   },
 
@@ -38,6 +45,13 @@ export const categoriesService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'create',
+      entity: 'category',
+      entityId: data.id,
+      description: `Cadastrou a categoria "${data.name}"`,
+    })
 
     return data as Category
   },
@@ -54,6 +68,13 @@ export const categoriesService = {
       throw error
     }
 
+    void logService.record({
+      action: 'update',
+      entity: 'category',
+      entityId: data.id,
+      description: `Editou a categoria "${data.name}"`,
+    })
+
     return data as Category
   },
 
@@ -66,5 +87,12 @@ export const categoriesService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'delete',
+      entity: 'category',
+      entityId: id,
+      description: 'Removeu uma categoria',
+    })
   },
 }

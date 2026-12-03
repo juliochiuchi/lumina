@@ -1,4 +1,5 @@
 import { supabase } from '@/utils/supabase'
+import { logService } from '@/services/logService'
 
 export type Outflow = {
   id: string
@@ -23,6 +24,13 @@ export const outflowsService = {
       throw error
     }
 
+    void logService.record({
+      action: 'view',
+      entity: 'outflow',
+      description: 'Consultou as saídas do fluxo de caixa',
+      metadata: { cashFlowId },
+    })
+
     return data as Outflow[]
   },
 
@@ -36,6 +44,14 @@ export const outflowsService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'create',
+      entity: 'outflow',
+      entityId: data.id,
+      description: `Cadastrou a saída "${data.description}"`,
+      metadata: { value: data.outflow_value, cashFlow: data.cash_flow },
+    })
 
     return data as Outflow
   },
@@ -52,6 +68,14 @@ export const outflowsService = {
       throw error
     }
 
+    void logService.record({
+      action: 'update',
+      entity: 'outflow',
+      entityId: data.id,
+      description: `Editou a saída "${data.description}"`,
+      metadata: { value: data.outflow_value, cashFlow: data.cash_flow },
+    })
+
     return data as Outflow
   },
 
@@ -64,5 +88,12 @@ export const outflowsService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'delete',
+      entity: 'outflow',
+      entityId: id,
+      description: 'Removeu uma saída',
+    })
   }
 }

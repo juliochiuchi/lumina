@@ -4,6 +4,7 @@ import {
   normalizeOpeningContributionYear,
 } from "@/lib/opening-contributions"
 import { supabase } from "@/utils/supabase"
+import { logService } from "@/services/logService"
 
 export type OpeningContribution = {
   id: string
@@ -85,6 +86,12 @@ export const openingContributionsService = {
       throw error
     }
 
+    void logService.record({
+      action: "view",
+      entity: "opening_contribution",
+      description: "Consultou os anos de abertura de contribuições",
+    })
+
     return Array.from(
       new Set((data ?? []).map((item) => normalizeOpeningContributionYear(item.year)).filter(Boolean)),
     )
@@ -111,6 +118,13 @@ export const openingContributionsService = {
       })),
     )
 
+    void logService.record({
+      action: "view",
+      entity: "opening_contribution",
+      description: `Consultou as aberturas de contribuições do ano ${year}`,
+      metadata: { year },
+    })
+
     return openingsWithTotal.sort((left, right) => compareContributionMonths(left.month, right.month))
   },
 
@@ -126,6 +140,13 @@ export const openingContributionsService = {
     }
 
     const opening = data as OpeningContribution
+
+    void logService.record({
+      action: "view",
+      entity: "opening_contribution",
+      entityId: id,
+      description: `Consultou a abertura de contribuições de ${normalizeOpeningContributionMonth(opening.month)}/${normalizeOpeningContributionYear(opening.year)}`,
+    })
 
     return {
       ...opening,
@@ -153,6 +174,14 @@ export const openingContributionsService = {
       throw error
     }
 
+    void logService.record({
+      action: "create",
+      entity: "opening_contribution",
+      entityId: data.id,
+      description: `Criou a abertura de contribuições de ${normalizedMonth}/${normalizedYear}`,
+      metadata: { year: normalizedYear, month: normalizedMonth },
+    })
+
     return data as OpeningContribution
   },
 
@@ -175,6 +204,14 @@ export const openingContributionsService = {
       throw error
     }
 
+    void logService.record({
+      action: "update",
+      entity: "opening_contribution",
+      entityId: data.id,
+      description: `Editou a abertura de contribuições de ${normalizedMonth}/${normalizedYear}`,
+      metadata: { year: normalizedYear, month: normalizedMonth },
+    })
+
     return data as OpeningContribution
   },
 
@@ -187,5 +224,12 @@ export const openingContributionsService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: "delete",
+      entity: "opening_contribution",
+      entityId: id,
+      description: "Removeu uma abertura de contribuições",
+    })
   },
 }

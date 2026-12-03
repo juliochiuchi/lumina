@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { toast } from 'sonner'
 import { AuthContext, type AuthUser } from './use-auth'
 import { supabase } from '@/utils/supabase'
+import { logService } from '@/services/logService'
 
 const AUTH_MAX_AGE_MS = 3 * 60 * 60 * 1000
 const AUTH_STARTED_AT_KEY = 'lumina:auth_started_at'
@@ -138,6 +139,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await enforceMaxSessionAge(data.session, false)
 
       const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (_event === 'SIGNED_IN' && session?.user?.email) {
+          void logService.record({
+            action: 'login',
+            entity: 'session',
+            description: 'Entrou no sistema',
+            userEmail: session.user.email,
+          })
+        }
+
         void enforceMaxSessionAge(session, _event === 'SIGNED_IN')
       })
 
@@ -187,6 +197,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const logout = async () => {
+    const email = user?.email ?? null
     try {
       try {
         localStorage.removeItem(AUTH_STARTED_AT_KEY)
@@ -202,6 +213,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         toast.error('Não foi possível sair')
         return
       }
+      void logService.record({
+        action: 'logout',
+        entity: 'session',
+        description: 'Encerrou a sessão',
+        userEmail: email,
+      })
       setIsAuthenticated(false)
       setUser(null)
       lastSyncedEmailRef.current = null

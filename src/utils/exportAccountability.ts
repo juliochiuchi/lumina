@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import type { CashFlowWithMovements } from '@/services/cashFlowService'
 import { categoriesService } from '@/services/categoriesService'
+import { logService } from '@/services/logService'
 
 export const exportAccountabilityToExcel = async (data: CashFlowWithMovements[], year: string) => {
   // Fetch categories to map UUID to name
@@ -104,4 +105,11 @@ export const exportAccountabilityToExcel = async (data: CashFlowWithMovements[],
   const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' })
 
   saveAs(blob, `prestacao_contas_${year}.xlsx`)
+
+  void logService.record({
+    action: 'export',
+    entity: 'accountability',
+    description: `Exportou a prestação de contas de ${year} em Excel`,
+    metadata: { year },
+  })
 }

@@ -7,6 +7,7 @@ import {
   type MonthlyContributionOfferEntry,
   type MonthlyContributionSheet,
 } from "@/services/monthlyContributionsService"
+import { logService } from "@/services/logService"
 
 const RECEIPT_TEMPLATE_PATH = "/docs/recibo-dizimos-ofertas-por-domingo.docx"
 
@@ -449,6 +450,13 @@ export const contributionReceiptService = {
       })
 
       await openGeneratedReceiptForPrint(patchedDocument, printWindow)
+
+      void logService.record({
+        action: "print",
+        entity: "receipt",
+        description: `Imprimiu o recibo de ${formatReceiptDate(dateSunday)}`,
+        metadata: { dateSunday, namePersonHelping, rolePersonHelping },
+      })
     } catch (error) {
       renderPrintWindowError(printWindow, "Não foi possível preparar o recibo para impressão.")
       throw error

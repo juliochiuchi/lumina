@@ -1,4 +1,5 @@
 import { supabase } from '@/utils/supabase'
+import { logService } from '@/services/logService'
 
 export type NotifyCouncilPayload = {
   month: string
@@ -28,6 +29,13 @@ export const notificationService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'notify',
+      entity: 'notification',
+      description: `Notificou o conselho sobre ${payload.month}/${payload.year}`,
+      metadata: { month: payload.month, year: payload.year, sent: data?.sent, recipients: data?.recipients },
+    })
 
     return data as NotifyCouncilResult
   },

@@ -8,6 +8,7 @@ import {
 import { membersService } from "@/services/membersService"
 import { openingContributionsService, type OpeningContributionWithTotal } from "@/services/openingContributionsService"
 import { supabase } from "@/utils/supabase"
+import { logService } from "@/services/logService"
 
 type ContributionRow = {
   id: string
@@ -75,6 +76,13 @@ export const monthlyContributionsService = {
     ])
 
     const sundays = getContributionSundays(openingContribution.year, openingContribution.month)
+
+    void logService.record({
+      action: "view",
+      entity: "contribution",
+      entityId: openingContributionId,
+      description: `Consultou as contribuições de ${openingContribution.month}/${openingContribution.year}`,
+    })
 
     const valuesByMember = new Map<string, Record<string, number | null>>(
       members.map((member) => [member.id, buildEmptyValuesBySunday(sundays)]),
@@ -164,6 +172,13 @@ export const monthlyContributionsService = {
         if (deleteError) {
           throw deleteError
         }
+
+        void logService.record({
+          action: "delete",
+          entity: "contribution",
+          description: `Removeu a contribuição de um contribuinte em ${dateSunday}`,
+          metadata: { openingContributionId, memberId, dateSunday },
+        })
       }
 
       return
@@ -183,6 +198,13 @@ export const monthlyContributionsService = {
       if (insertError) {
         throw insertError
       }
+
+      void logService.record({
+        action: "create",
+        entity: "contribution",
+        description: `Cadastrou a contribuição de um contribuinte em ${dateSunday}`,
+        metadata: { openingContributionId, memberId, dateSunday, amount },
+      })
 
       return
     }
@@ -211,6 +233,14 @@ export const monthlyContributionsService = {
         throw deleteError
       }
     }
+
+    void logService.record({
+      action: "update",
+      entity: "contribution",
+      entityId: primaryRow.id,
+      description: `Editou a contribuição de um contribuinte em ${dateSunday}`,
+      metadata: { openingContributionId, memberId, dateSunday, amount },
+    })
   },
 
   async createOffer(params: {
@@ -234,6 +264,18 @@ export const monthlyContributionsService = {
       throw error
     }
 
+    void logService.record({
+      action: "create",
+      entity: "contribution",
+      entityId: data.id as string,
+      description: `Cadastrou uma oferta em ${params.dateSunday}`,
+      metadata: {
+        openingContributionId: params.openingContributionId,
+        dateSunday: params.dateSunday,
+        amount: params.amount,
+      },
+    })
+
     return {
       id: data.id as string,
       amount: toAmount(data.amount as number | string | null),
@@ -250,6 +292,13 @@ export const monthlyContributionsService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: "delete",
+      entity: "contribution",
+      entityId: offerId,
+      description: "Removeu uma oferta",
+    })
   },
 
   getMemberRowTotal(row: MonthlyContributionMemberRow) {

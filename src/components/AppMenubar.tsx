@@ -138,13 +138,15 @@ export function AppMenubar() {
                   </Link>
                 </MenubarItem>
                 <MenubarSeparator />
+                <MenubarItem asChild>
+                  <Link to="/users" className="flex items-center gap-2">
+                    <Users className="h-4 w-4" />
+                    Usuários
+                  </Link>
+                </MenubarItem>
                 <MenubarItem disabled className="gap-2 disabled:cursor-not-allowed">
                   <Settings className="h-4 w-4" />
                   Preferências
-                </MenubarItem>
-                <MenubarItem disabled className="gap-2 disabled:cursor-not-allowed">
-                  <Users className="h-4 w-4" />
-                  Equipe
                 </MenubarItem>
               </MenubarContent>
             </MenubarMenu>

@@ -1,4 +1,5 @@
 import { supabase } from '@/utils/supabase'
+import { logService } from '@/services/logService'
 
 export type CashFlow = {
   id: string
@@ -28,6 +29,13 @@ export const cashFlowService = {
       throw error
     }
 
+    void logService.record({
+      action: 'view',
+      entity: 'cash_flow',
+      description: `Consultou o fluxo de caixa do ano ${year}`,
+      metadata: { year },
+    })
+
     return data as CashFlowWithMovements[]
   },
 
@@ -40,6 +48,13 @@ export const cashFlowService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'view',
+      entity: 'cash_flow',
+      description: `Consultou o fluxo de caixa do ano ${year}`,
+      metadata: { year },
+    })
 
     return data as CashFlow[]
   },
@@ -55,6 +70,13 @@ export const cashFlowService = {
       throw error
     }
 
+    void logService.record({
+      action: 'view',
+      entity: 'cash_flow',
+      entityId: id,
+      description: `Consultou o fluxo de caixa "${data.name}"`,
+    })
+
     return data as CashFlow
   },
 
@@ -68,6 +90,14 @@ export const cashFlowService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'create',
+      entity: 'cash_flow',
+      entityId: data.id,
+      description: `Criou o fluxo de caixa "${data.name}"`,
+      metadata: { month: data.regard_month, year: data.year },
+    })
 
     return data as CashFlow
   },
@@ -84,6 +114,13 @@ export const cashFlowService = {
       throw error
     }
 
+    void logService.record({
+      action: 'update',
+      entity: 'cash_flow',
+      entityId: data.id,
+      description: `Editou o fluxo de caixa "${data.name}"`,
+    })
+
     return data as CashFlow
   },
 
@@ -96,5 +133,12 @@ export const cashFlowService = {
     if (error) {
       throw error
     }
+
+    void logService.record({
+      action: 'delete',
+      entity: 'cash_flow',
+      entityId: id,
+      description: 'Removeu um fluxo de caixa',
+    })
   }
 }
