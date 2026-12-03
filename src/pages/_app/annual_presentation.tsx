@@ -11,6 +11,7 @@ import { SessionExitButton } from '@/components/ui/session-exit-button'
 import { formatCurrency } from '@/lib/currency'
 import { categoriesService } from '@/services/categoriesService'
 import { cashFlowService, type CashFlowWithMovements } from '@/services/cashFlowService'
+import { sectorsService } from '@/services/sectorsService'
 import {
   getAnnualPresentationSummary,
   type AnnualPresentationSummary,
@@ -81,13 +82,14 @@ function AnnualPresentationPage() {
       setLoading(true)
 
       try {
-        const [movements, categories] = await Promise.all([
+        const [movements, categories, sectors] = await Promise.all([
           cashFlowService.getByYearWithMovements(year),
           categoriesService.getAll(),
+          sectorsService.getAll(),
         ])
 
         setMovements(movements)
-        setSummary(getAnnualPresentationSummary(movements, categories))
+        setSummary(getAnnualPresentationSummary(movements, categories, sectors))
       } catch (error) {
         console.error('Erro ao carregar apresentação anual:', error)
         setMovements([])
@@ -149,7 +151,7 @@ function AnnualPresentationPage() {
 
           <AnnualCategorySection
             title="Receitas"
-            description={`Soma total de receitas por categoria em ${selectedYear}.`}
+            description={`Soma total de receitas por categoria em ${selectedYear}. Clique em uma categoria para detalhar por setor.`}
             totalLabel="Total anual de receitas"
             totalValue={summary.totalRevenue}
             categories={summary.revenueCategories}
@@ -160,7 +162,7 @@ function AnnualPresentationPage() {
 
           <AnnualCategorySection
             title="Despesas"
-            description={`Soma total de despesas por categoria em ${selectedYear}.`}
+            description={`Soma total de despesas por categoria em ${selectedYear}. Clique em uma categoria para detalhar por setor.`}
             totalLabel="Total anual de despesas"
             totalValue={summary.totalExpense}
             categories={summary.expenseCategories}
