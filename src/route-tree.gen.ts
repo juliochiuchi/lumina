@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './pages/__root'
 import { Route as AuthLayoutRouteImport } from './pages/_auth/layout'
 import { Route as AppLayoutRouteImport } from './pages/_app/layout'
 import { Route as AppIndexRouteImport } from './pages/_app/index'
+import { Route as AppSectorsRouteImport } from './pages/_app/sectors'
 import { Route as AppReceiptsRouteImport } from './pages/_app/receipts'
 import { Route as AppOpening_contributionsRouteImport } from './pages/_app/opening_contributions'
 import { Route as AppContributorsRouteImport } from './pages/_app/contributors'
@@ -31,6 +32,11 @@ const AppLayoutRoute = AppLayoutRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppLayoutRoute,
+} as any)
+const AppSectorsRoute = AppSectorsRouteImport.update({
+  id: '/sectors',
+  path: '/sectors',
   getParentRoute: () => AppLayoutRoute,
 } as any)
 const AppReceiptsRoute = AppReceiptsRouteImport.update({
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/contributors': typeof AppContributorsRoute
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
+  '/sectors': typeof AppSectorsRoute
   '/': typeof AppIndexRoute
   '/contributions/$openingContributionId': typeof AppContributionsOpeningContributionIdRoute
 }
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/contributors': typeof AppContributorsRoute
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
+  '/sectors': typeof AppSectorsRoute
   '/': typeof AppIndexRoute
   '/contributions/$openingContributionId': typeof AppContributionsOpeningContributionIdRoute
 }
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_app/contributors': typeof AppContributorsRoute
   '/_app/opening_contributions': typeof AppOpening_contributionsRoute
   '/_app/receipts': typeof AppReceiptsRoute
+  '/_app/sectors': typeof AppSectorsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/contributions/$openingContributionId': typeof AppContributionsOpeningContributionIdRoute
 }
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/contributors'
     | '/opening_contributions'
     | '/receipts'
+    | '/sectors'
     | '/'
     | '/contributions/$openingContributionId'
   fileRoutesByTo: FileRoutesByTo
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
     | '/contributors'
     | '/opening_contributions'
     | '/receipts'
+    | '/sectors'
     | '/'
     | '/contributions/$openingContributionId'
   id:
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '/_app/contributors'
     | '/_app/opening_contributions'
     | '/_app/receipts'
+    | '/_app/sectors'
     | '/_app/'
     | '/_app/contributions/$openingContributionId'
   fileRoutesById: FileRoutesById
@@ -165,6 +177,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppLayoutRoute
+    }
+    '/_app/sectors': {
+      id: '/_app/sectors'
+      path: '/sectors'
+      fullPath: '/sectors'
+      preLoaderRoute: typeof AppSectorsRouteImport
       parentRoute: typeof AppLayoutRoute
     }
     '/_app/receipts': {
@@ -226,6 +245,7 @@ interface AppLayoutRouteChildren {
   AppContributorsRoute: typeof AppContributorsRoute
   AppOpening_contributionsRoute: typeof AppOpening_contributionsRoute
   AppReceiptsRoute: typeof AppReceiptsRoute
+  AppSectorsRoute: typeof AppSectorsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppContributionsOpeningContributionIdRoute: typeof AppContributionsOpeningContributionIdRoute
 }
@@ -237,6 +257,7 @@ const AppLayoutRouteChildren: AppLayoutRouteChildren = {
   AppContributorsRoute: AppContributorsRoute,
   AppOpening_contributionsRoute: AppOpening_contributionsRoute,
   AppReceiptsRoute: AppReceiptsRoute,
+  AppSectorsRoute: AppSectorsRoute,
   AppIndexRoute: AppIndexRoute,
   AppContributionsOpeningContributionIdRoute:
     AppContributionsOpeningContributionIdRoute,

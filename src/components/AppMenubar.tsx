@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import {
   BarChart3,
+  Building2,
   CalendarRange,
   FileDown,
   FileUp,
@@ -123,6 +124,13 @@ export function AppMenubar() {
                 <span className="hidden md:inline">Configurações</span>
               </MenubarTrigger>
               <MenubarContent>
+                <MenubarItem asChild>
+                  <Link to="/sectors" className="flex items-center gap-2">
+                    <Building2 className="h-4 w-4" />
+                    Setores
+                  </Link>
+                </MenubarItem>
+                <MenubarSeparator />
                 <MenubarItem disabled className="gap-2 disabled:cursor-not-allowed">
                   <Settings className="h-4 w-4" />
                   Preferências

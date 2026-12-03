@@ -4,6 +4,7 @@ export type Inflow = {
   id: string
   cash_flow: string
   category: string
+  sector?: string | null
   description: string
   inflow_value: number
   created_at?: string

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
-import { formatCurrencyInputValue, parseCurrencyInput } from '@/lib/cash-flow'
+import { formatCurrencyInputValue, parseCurrencyInput, DEFAULT_SECTOR_NAME } from '@/lib/cash-flow'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { CurrencyInput } from './CurrencyInput'
@@ -13,6 +13,7 @@ interface CashFlowFormProps<TSchema extends z.ZodTypeAny> {
   title: string
   icon: React.ReactNode
   types: string[]
+  sectors: string[]
   onSubmit: (data: z.infer<TSchema>) => Promise<boolean> | boolean
   schema: TSchema
   mode?: CashFlowFormMode
@@ -23,6 +24,7 @@ interface CashFlowFormProps<TSchema extends z.ZodTypeAny> {
 const EMPTY_FORM_VALUES = {
   description: '',
   type: '',
+  sector: DEFAULT_SECTOR_NAME,
   amount: '',
 }
 
@@ -30,6 +32,7 @@ export function CashFlowForm<TSchema extends z.ZodTypeAny>({
   title,
   icon,
   types,
+  sectors,
   onSubmit,
   schema,
   mode = 'create',
@@ -38,6 +41,7 @@ export function CashFlowForm<TSchema extends z.ZodTypeAny>({
 }: CashFlowFormProps<TSchema>) {
   const [description, setDescription] = useState('')
   const [type, setType] = useState('')
+  const [sector, setSector] = useState(DEFAULT_SECTOR_NAME)
   const [amount, setAmount] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -48,6 +52,7 @@ export function CashFlowForm<TSchema extends z.ZodTypeAny>({
   const resetForm = () => {
     setDescription(EMPTY_FORM_VALUES.description)
     setType(EMPTY_FORM_VALUES.type)
+    setSector(EMPTY_FORM_VALUES.sector)
     setAmount(EMPTY_FORM_VALUES.amount)
     setErrors({})
   }
@@ -56,6 +61,7 @@ export function CashFlowForm<TSchema extends z.ZodTypeAny>({
     if (isEditing && initialData) {
       setDescription(initialData.description)
       setType(initialData.type)
+      setSector(initialData.sector || DEFAULT_SECTOR_NAME)
       setAmount(formatCurrencyInputValue(initialData.amount))
       setErrors({})
     } else {
@@ -84,6 +90,7 @@ export function CashFlowForm<TSchema extends z.ZodTypeAny>({
     const formData = {
       description: description.trim(),
       type,
+      sector,
       amount: parseCurrencyInput(amount),
     }
 
@@ -169,6 +176,22 @@ export function CashFlowForm<TSchema extends z.ZodTypeAny>({
             }}
             placeholder="Selecione uma categoria..."
             error={errors.type}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-zinc-300 mb-2">
+            Setor
+          </label>
+          <SearchableSelect
+            options={sectors}
+            value={sector}
+            onChange={(selectedSector) => {
+              setSector(selectedSector)
+              clearFieldError('sector')
+            }}
+            placeholder="Selecione um setor..."
+            error={errors.sector}
           />
         </div>
 

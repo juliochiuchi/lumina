@@ -9,6 +9,7 @@ interface CashFlowSectionProps<TSchema extends z.ZodTypeAny> {
   tableTitle: string
   icon: React.ReactNode
   types: string[]
+  sectors: string[]
   onSubmit: (data: z.infer<TSchema>) => Promise<boolean> | boolean
   schema: TSchema
   mode?: CashFlowFormMode
@@ -64,6 +65,7 @@ export function CashFlowSection<TSchema extends z.ZodTypeAny>({
   tableTitle,
   icon,
   types,
+  sectors,
   onSubmit,
   schema,
   mode = 'create',
@@ -83,6 +85,7 @@ export function CashFlowSection<TSchema extends z.ZodTypeAny>({
           title={formTitle}
           icon={icon}
           types={types}
+          sectors={sectors}
           onSubmit={onSubmit}
           schema={schema}
           mode={mode}

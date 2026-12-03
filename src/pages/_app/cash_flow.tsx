@@ -10,6 +10,7 @@ import { categoriesService, type Category } from '@/services/categoriesService'
 import { cashFlowService, type CashFlow } from '@/services/cashFlowService'
 import { inflowsService, type Inflow } from '@/services/inflowsService'
 import { outflowsService, type Outflow } from '@/services/outflowsService'
+import { sectorsService, type Sector } from '@/services/sectorsService'
 import { notificationService } from '@/services/notificationService'
 
 // Componentes extraídos
@@ -25,7 +26,7 @@ import { ConfirmationModal } from '@/components/ui/confirmation-modal'
 import { Button } from '@/components/ui/button'
 import { SessionExitButton } from '@/components/ui/session-exit-button'
 import { useAuth } from '@/contexts/use-auth'
-import { entrySchema, exitSchema } from '@/lib/cash-flow'
+import { entrySchema, exitSchema, DEFAULT_SECTOR_NAME } from '@/lib/cash-flow'
 import type { CashFlowFormData, CashFlowRecord } from '@/types/cash-flow'
 
 export const Route = createFileRoute('/_app/cash_flow')({
@@ -94,6 +95,18 @@ function CashFlow() {
 
   const categoryNames = categories.map(c => c.name)
 
+  const [sectors, setSectors] = useState<Sector[]>([])
+
+  useEffect(() => {
+    setSectorsLoading(true)
+    sectorsService.getAll()
+      .then(setSectors)
+      .catch(err => console.error('Erro ao buscar setores:', err))
+      .finally(() => setSectorsLoading(false))
+  }, [])
+
+  const sectorNames = sectors.map(s => s.name)
+
   const [rawInflows, setRawInflows] = useState<Inflow[]>([])
   const [rawOutflows, setRawOutflows] = useState<Outflow[]>([])
   const [saldoInicial, setSaldoInicial] = useState<number>(0)
@@ -109,6 +122,7 @@ function CashFlow() {
   const [isDeletingRecord, setIsDeletingRecord] = useState(false)
   // Removido controle de localStorage
   const [categoriesLoading, setCategoriesLoading] = useState<boolean>(false)
+  const [sectorsLoading, setSectorsLoading] = useState<boolean>(false)
   const [cashFlowLoading, setCashFlowLoading] = useState<boolean>(false)
   const [inflowsLoading, setInflowsLoading] = useState<boolean>(false)
   const [outflowsLoading, setOutflowsLoading] = useState<boolean>(false)
@@ -176,11 +190,20 @@ function CashFlow() {
     return byName ? byName.name : 'Categoria'
   }
 
+  function getSectorName(rawSector: string | null | undefined): string {
+    if (!rawSector) return DEFAULT_SECTOR_NAME
+
+    const sector = sectors.find(s => String(s.id) === String(rawSector))
+    return sector ? sector.name : DEFAULT_SECTOR_NAME
+  }
+
   function mapInflowToEntry(row: Inflow): CashFlowRecord {
     return {
       id: row.id,
       description: row.description,
       type: getCategoryName(row.category),
+      sector: getSectorName(row.sector),
+      sectorId: row.sector ?? null,
       amount: row.inflow_value,
       date: row.created_at ? new Date(row.created_at).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR'),
       createdAt: row.created_at,
@@ -192,6 +215,8 @@ function CashFlow() {
       id: row.id,
       description: row.description,
       type: getCategoryName(row.category),
+      sector: getSectorName(row.sector),
+      sectorId: row.sector ?? null,
       amount: row.outflow_value,
       date: row.created_at ? new Date(row.created_at).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR'),
       createdAt: row.created_at,
@@ -283,6 +308,9 @@ function CashFlow() {
   const getCategoryByName = (categoryName: string) =>
     categories.find((category) => category.name === categoryName)
 
+  const getSectorByName = (sectorName: string) =>
+    sectors.find((sector) => sector.name === sectorName)
+
   const handleSaveEntry = async (data: EntryData) => {
     if (!currentMovementId) {
       toast.error('Crie um fluxo de caixa antes de adicionar entradas.')
@@ -293,11 +321,17 @@ function CashFlow() {
       toast.error('Categoria inválida para entrada.')
       return false
     }
+    const sector = getSectorByName(data.sector)
+    if (!sector) {
+      toast.error('Setor inválido para entrada.')
+      return false
+    }
 
     const isEditingEntry = entryEditorState.isEditing && Boolean(entryEditorState.record)
     const payload = {
       cash_flow: currentMovementId,
       category: category.id,
+      sector: sector.id,
       description: data.description,
       inflow_value: data.amount
     }
@@ -335,11 +369,17 @@ function CashFlow() {
       toast.error('Categoria inválida para saída.')
       return false
     }
+    const sector = getSectorByName(data.sector)
+    if (!sector) {
+      toast.error('Setor inválido para saída.')
+      return false
+    }
 
     const isEditingExit = exitEditorState.isEditing && Boolean(exitEditorState.record)
     const payload = {
       cash_flow: currentMovementId,
       category: category.id,
+      sector: sector.id,
       description: data.description,
       outflow_value: data.amount
     }
@@ -1271,7 +1311,7 @@ function CashFlow() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <GlobalLoading visible={categoriesLoading || cashFlowLoading} text="Carregando dados..." />
+      <GlobalLoading visible={categoriesLoading || sectorsLoading || cashFlowLoading} text="Carregando dados..." />
       <div className="container mx-auto p-4 sm:p-6 max-w-7xl">
         <div className="mb-6 sm:mb-8 space-y-4">
           {currentMovementId ? (
@@ -1408,6 +1448,7 @@ function CashFlow() {
             tableTitle="Entradas Registradas"
             icon={<TrendingUp className="h-5 w-5 text-green-400" />}
             types={categoryNames}
+            sectors={sectorNames}
             onSubmit={handleSaveEntry}
             schema={entrySchema}
             mode={entryEditorState.isEditing ? 'edit' : 'create'}
@@ -1426,6 +1467,7 @@ function CashFlow() {
             tableTitle="Saídas Registradas"
             icon={<TrendingDown className="h-5 w-5 text-red-400" />}
             types={categoryNames}
+            sectors={sectorNames}
             onSubmit={handleSaveExit}
             schema={exitSchema}
             mode={exitEditorState.isEditing ? 'edit' : 'create'}

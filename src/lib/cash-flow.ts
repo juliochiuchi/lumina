@@ -7,9 +7,12 @@ const amountSchema = z.preprocess(
     .positive('O valor deve ser maior que zero.')
 )
 
+export const DEFAULT_SECTOR_NAME = 'Comum'
+
 export const cashFlowFormSchema = z.object({
   description: z.string().trim().min(1, 'Descrição é obrigatória').max(100, 'Descrição muito longa'),
   type: z.string().min(1, 'Tipo é obrigatório'),
+  sector: z.string().min(1, 'Setor é obrigatório'),
   amount: amountSchema,
 })
 
