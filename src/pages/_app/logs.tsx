@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react"
 import { ScrollText, ShieldAlert } from "lucide-react"
 import { toast } from "sonner"
 
-import { getLogsColumns, LOG_ACTION_LABELS } from "@/components/logs/logs-columns"
+import { getLogsColumns, LOG_ACTION_LABELS } from "@/components/audit-logs/logs-columns"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DataTable } from "@/components/ui/data-table"
