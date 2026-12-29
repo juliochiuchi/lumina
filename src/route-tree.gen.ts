@@ -16,6 +16,7 @@ import { Route as AppUsersRouteImport } from './pages/_app/users'
 import { Route as AppSectorsRouteImport } from './pages/_app/sectors'
 import { Route as AppReceiptsRouteImport } from './pages/_app/receipts'
 import { Route as AppOpening_contributionsRouteImport } from './pages/_app/opening_contributions'
+import { Route as AppLogsRouteImport } from './pages/_app/logs'
 import { Route as AppContributorsRouteImport } from './pages/_app/contributors'
 import { Route as AppCategoriesRouteImport } from './pages/_app/categories'
 import { Route as AppCash_flowRouteImport } from './pages/_app/cash_flow'
@@ -57,6 +58,11 @@ const AppOpening_contributionsRoute =
     path: '/opening_contributions',
     getParentRoute: () => AppLayoutRoute,
   } as any)
+const AppLogsRoute = AppLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AppLayoutRoute,
+} as any)
 const AppContributorsRoute = AppContributorsRouteImport.update({
   id: '/contributors',
   path: '/contributors',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/cash_flow': typeof AppCash_flowRoute
   '/categories': typeof AppCategoriesRoute
   '/contributors': typeof AppContributorsRoute
+  '/logs': typeof AppLogsRoute
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
   '/sectors': typeof AppSectorsRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/cash_flow': typeof AppCash_flowRoute
   '/categories': typeof AppCategoriesRoute
   '/contributors': typeof AppContributorsRoute
+  '/logs': typeof AppLogsRoute
   '/opening_contributions': typeof AppOpening_contributionsRoute
   '/receipts': typeof AppReceiptsRoute
   '/sectors': typeof AppSectorsRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/_app/cash_flow': typeof AppCash_flowRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/contributors': typeof AppContributorsRoute
+  '/_app/logs': typeof AppLogsRoute
   '/_app/opening_contributions': typeof AppOpening_contributionsRoute
   '/_app/receipts': typeof AppReceiptsRoute
   '/_app/sectors': typeof AppSectorsRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/cash_flow'
     | '/categories'
     | '/contributors'
+    | '/logs'
     | '/opening_contributions'
     | '/receipts'
     | '/sectors'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/cash_flow'
     | '/categories'
     | '/contributors'
+    | '/logs'
     | '/opening_contributions'
     | '/receipts'
     | '/sectors'
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/_app/cash_flow'
     | '/_app/categories'
     | '/_app/contributors'
+    | '/_app/logs'
     | '/_app/opening_contributions'
     | '/_app/receipts'
     | '/_app/sectors'
@@ -231,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOpening_contributionsRouteImport
       parentRoute: typeof AppLayoutRoute
     }
+    '/_app/logs': {
+      id: '/_app/logs'
+      path: '/logs'
+      fullPath: '/logs'
+      preLoaderRoute: typeof AppLogsRouteImport
+      parentRoute: typeof AppLayoutRoute
+    }
     '/_app/contributors': {
       id: '/_app/contributors'
       path: '/contributors'
@@ -282,6 +301,7 @@ interface AppLayoutRouteChildren {
   AppCash_flowRoute: typeof AppCash_flowRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppContributorsRoute: typeof AppContributorsRoute
+  AppLogsRoute: typeof AppLogsRoute
   AppOpening_contributionsRoute: typeof AppOpening_contributionsRoute
   AppReceiptsRoute: typeof AppReceiptsRoute
   AppSectorsRoute: typeof AppSectorsRoute
@@ -296,6 +316,7 @@ const AppLayoutRouteChildren: AppLayoutRouteChildren = {
   AppCash_flowRoute: AppCash_flowRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppContributorsRoute: AppContributorsRoute,
+  AppLogsRoute: AppLogsRoute,
   AppOpening_contributionsRoute: AppOpening_contributionsRoute,
   AppReceiptsRoute: AppReceiptsRoute,
   AppSectorsRoute: AppSectorsRoute,

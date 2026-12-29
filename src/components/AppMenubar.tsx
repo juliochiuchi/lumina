@@ -10,6 +10,7 @@ import {
   HandCoins,
   LogOut,
   Receipt,
+  ScrollText,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
@@ -30,7 +31,7 @@ import {
 } from "@/components/ui/menubar"
 
 export function AppMenubar() {
-  const { logout } = useAuth()
+  const { isAdmin, logout } = useAuth()
 
   return (
     <div className="p-4">
@@ -144,6 +145,14 @@ export function AppMenubar() {
                     Usuários
                   </Link>
                 </MenubarItem>
+                {isAdmin ? (
+                  <MenubarItem asChild>
+                    <Link to="/logs" className="flex items-center gap-2">
+                      <ScrollText className="h-4 w-4" />
+                      Logs
+                    </Link>
+                  </MenubarItem>
+                ) : null}
                 <MenubarItem disabled className="gap-2 disabled:cursor-not-allowed">
                   <Settings className="h-4 w-4" />
                   Preferências
